@@ -1,0 +1,585 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para o Amor da Minha Vida - 1.11 Meses</title>
+    <!-- Tailwind CSS para estilização moderna e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts para tipografias elegantes e românticas -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Sacramento&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons para elementos gráficos e ícones delicados -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Biblioteca heic2any para garantir compatibilidade com fotos do iPhone (.heic) -->
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Playfair Display"', 'serif'],
+                        cursive: ['"Sacramento"', 'cursive'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Estilos de desfoque e efeito vidro */
+        .glass {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Flutuação do Cupido */
+        @keyframes floatCupid {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(3deg); }
+        }
+        .animate-cupid {
+            animation: floatCupid 4s ease-in-out infinite;
+        }
+
+        /* Efeito interativo nas Polaroids */
+        .polaroid {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .polaroid:hover {
+            transform: scale(1.03) rotate(1.5deg);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Recipiente que simula água subindo e inundando a tela de corações */
+        #water-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0%; /* Começa zerada e sobe dinamicamente */
+            background: linear-gradient(to top, rgba(244, 63, 94, 0.85) 0%, rgba(251, 113, 133, 0.75) 70%, rgba(251, 113, 133, 0) 100%);
+            z-index: 10;
+            pointer-events: none;
+            transition: height 25s linear; /* Sobe suavemente em 25 segundos */
+        }
+
+        /* Corações flutuantes que sobem com a água */
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            color: #f43f5e;
+            pointer-events: none;
+            animation: floatUp 8s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+                transform: translateY(-10vh) scale(1) rotate(45deg);
+            }
+            90% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(-110vh) scale(0.5) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-rose-50 font-sans text-gray-800 overflow-x-hidden min-h-screen relative selection:bg-rose-200">
+
+    <!-- Ondas de corações subindo -->
+    <div id="water-container">
+        <svg class="absolute top-0 left-0 w-full h-12 text-rose-400 fill-current transform -translate-y-10" viewBox="0 0 1200 120" preserveAspectRatio="none">
+            <path d="M0,60 C150,100 350,20 500,60 C650,100 850,20 1000,60 C1150,100 1300,20 1400,60 L1400,120 L0,120 Z"></path>
+        </svg>
+    </div>
+
+    <!-- Canvas para os corações físicos acumulando no fundo da tela -->
+    <canvas id="heart-canvas" class="fixed inset-0 pointer-events-none z-20"></canvas>
+
+    <!-- Notificação de Foto Salva -->
+    <div id="sync-status" class="fixed top-4 right-4 z-50 bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-2 rounded-full shadow-lg font-medium text-xs flex items-center gap-2 transition-all duration-300 transform translate-y-[-100px] opacity-0">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-500"></i>
+        <span>Foto atualizada com sucesso!</span>
+    </div>
+
+    <!-- TELA DE BOAS-VINDAS (Cupido e Botão Disparador) -->
+    <section id="intro-screen" class="min-h-screen flex flex-col items-center justify-center relative px-4 z-30">
+        <div class="absolute top-10 left-10 animate-cupid">
+            <svg class="w-24 h-24 text-rose-300 opacity-60" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+            </svg>
+        </div>
+
+        <div class="max-w-2xl text-center glass rounded-3xl p-8 md:p-12 shadow-2xl relative border-2 border-rose-200">
+            <div class="relative w-40 h-40 mx-auto mb-6 animate-cupid">
+                <svg id="cupid-svg" class="w-full h-full text-rose-500" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M30 40 C 15 20, 5 35, 25 50 C 15 65, 30 75, 40 55" stroke-linecap="round"/>
+                    <path d="M70 40 C 85 20, 95 35, 75 50 C 85 65, 70 75, 60 55" stroke-linecap="round"/>
+                    <circle cx="50" cy="30" r="10"/>
+                    <path d="M50 40 L50 65 L40 85 M50 65 L60 85" stroke-linecap="round"/>
+                    <path d="M42 50 A 15 15 0 0 0 58 50" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="32" y1="50" x2="68" y2="50" stroke="red" stroke-width="2" id="cupid-arrow"/>
+                    <path d="M68 50 L63 45 M68 50 L63 55" stroke="red" stroke-width="2"/>
+                </svg>
+            </div>
+
+            <h1 class="font-serif text-3xl md:text-5xl text-rose-900 mb-4 font-bold">Para Minha Amada Esposa</h1>
+            <p class="font-cursive text-4xl md:text-5xl text-rose-600 mb-6">Nossos 1.11 Meses de Amor</p>
+            <p class="text-gray-600 text-sm md:text-base leading-relaxed mb-8">
+                Preparei um espaço mágico para celebrar nossa união. Clique no botão abaixo para ver o que acontece quando meu coração dispara em sua direção...
+            </p>
+
+            <button onclick="triggerLoveSurprise()" class="relative group bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 text-white font-bold text-lg md:text-xl py-4 px-10 rounded-full shadow-lg hover:shadow-2xl transform hover:-translate-y-1 transition-all duration-300 flex items-center gap-3 mx-auto">
+                <i data-lucide="heart" class="w-6 h-6 fill-white group-hover:scale-125 transition-transform"></i>
+                Disparar Nosso Amor 🏹
+            </button>
+        </div>
+    </section>
+
+    <!-- CONTEÚDO PRINCIPAL (MURAL E TEXTO) -->
+    <main id="main-content" class="hidden min-h-screen pt-12 pb-32 px-4 relative z-20">
+        <div class="text-center max-w-4xl mx-auto mb-16 relative">
+            <h2 id="love-message" class="font-serif text-5xl md:text-8xl text-rose-800 font-extrabold tracking-tight mb-4 scale-75 opacity-0 transition-all duration-1000 ease-out">
+                Eu te amo!
+            </h2>
+            <p id="sub-love-message" class="font-cursive text-3xl md:text-6xl text-rose-600 opacity-0 transition-all duration-1000 delay-500">
+                Hoje, amanhã e para todo o sempre... 💍
+            </p>
+        </div>
+
+        <!-- INSTRUTIVO DE EDICÃO DE FOTOS -->
+        <div class="max-w-4xl mx-auto mb-8 text-center">
+            <span class="inline-flex items-center gap-2 bg-pink-100 border border-pink-200 text-pink-800 px-4 py-2 rounded-full text-xs font-semibold">
+                <i data-lucide="info" class="w-4 h-4"></i>
+                Dica: Você pode clicar em qualquer Polaroid para carregar fotos do seu próprio dispositivo!
+            </span>
+        </div>
+
+        <!-- MURAL COM 9 POLAROIDS -->
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-20">
+            
+            <!-- Polaroid 1 -->
+            <div class="polaroid bg-white p-4 pb-8 rounded shadow-lg transform -rotate-2 cursor-pointer relative" onclick="triggerPhotoUpload(1)">
+                <div class="w-full h-80 bg-rose-100 rounded overflow-hidden flex flex-col items-center justify-center text-rose-400 relative">
+                    <img id="img-1" src="foto1.jpg" class="w-full h-full object-cover hidden" alt="Momento 1" onload="photoLoadedSuccess(1)" onerror="photoLoadFailed(1)">
+                    <div id="placeholder-1" class="text-center p-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto mb-2 text-rose-300"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wider block">Adicionar foto 1</span>
+                        <p class="text-[10px] text-rose-400/80 mt-1">Nossa primeira grande aventura</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center font-cursive text-2xl text-gray-700">O início de tudo... ✨</div>
+            </div>
+
+            <!-- Polaroid 2 -->
+            <div class="polaroid bg-white p-4 pb-8 rounded shadow-lg transform rotate-3 cursor-pointer relative" onclick="triggerPhotoUpload(2)">
+                <div class="w-full h-80 bg-rose-100 rounded overflow-hidden flex flex-col items-center justify-center text-rose-400 relative">
+                    <img id="img-2" src="foto2.jpg" class="w-full h-full object-cover hidden" alt="Momento 2" onload="photoLoadedSuccess(2)" onerror="photoLoadFailed(2)">
+                    <div id="placeholder-2" class="text-center p-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto mb-2 text-rose-300"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wider block">Adicionar foto 2</span>
+                        <p class="text-[10px] text-rose-400/80 mt-1">Seu sorriso, meu refúgio</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center font-cursive text-2xl text-gray-700">Seu sorriso perfeito ❤️</div>
+            </div>
+
+            <!-- Polaroid 3 -->
+            <div class="polaroid bg-white p-4 pb-8 rounded shadow-lg transform -rotate-1 cursor-pointer relative" onclick="triggerPhotoUpload(3)">
+                <div class="w-full h-80 bg-rose-100 rounded overflow-hidden flex flex-col items-center justify-center text-rose-400 relative">
+                    <img id="img-3" src="foto3.jpg" class="w-full h-full object-cover hidden" alt="Momento 3" onload="photoLoadedSuccess(3)" onerror="photoLoadFailed(3)">
+                    <div id="placeholder-3" class="text-center p-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto mb-2 text-rose-300"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wider block">Adicionar foto 3</span>
+                        <p class="text-[10px] text-rose-400/80 mt-1">Rolês incríveis e gargalhadas</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center font-cursive text-2xl text-gray-700">Parceira de todas as horas! 🏍️</div>
+            </div>
+
+            <!-- Polaroid 4 -->
+            <div class="polaroid bg-white p-4 pb-8 rounded shadow-lg transform rotate-2 cursor-pointer relative" onclick="triggerPhotoUpload(4)">
+                <div class="w-full h-80 bg-rose-100 rounded overflow-hidden flex flex-col items-center justify-center text-rose-400 relative">
+                    <img id="img-4" src="foto4.jpg" class="w-full h-full object-cover hidden" alt="Momento 4" onload="photoLoadedSuccess(4)" onerror="photoLoadFailed(4)">
+                    <div id="placeholder-4" class="text-center p-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto mb-2 text-rose-300"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wider block">Adicionar foto 4</span>
+                        <p class="text-[10px] text-rose-400/80 mt-1">Cada detalhe do nosso amor</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center font-cursive text-2xl text-gray-700">O melhor abraço do mundo 🤗</div>
+            </div>
+
+            <!-- Polaroid 5 -->
+            <div class="polaroid bg-white p-4 pb-8 rounded shadow-lg transform -rotate-3 cursor-pointer relative" onclick="triggerPhotoUpload(5)">
+                <div class="w-full h-80 bg-rose-100 rounded overflow-hidden flex flex-col items-center justify-center text-rose-400 relative">
+                    <img id="img-5" src="foto5.jpg" class="w-full h-full object-cover hidden" alt="Momento 5" onload="photoLoadedSuccess(5)" onerror="photoLoadFailed(5)">
+                    <div id="placeholder-5" class="text-center p-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto mb-2 text-rose-300"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wider block">Adicionar foto 5</span>
+                        <p class="text-[10px] text-rose-400/80 mt-1">Viagens memoráveis juntos</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center font-cursive text-2xl text-gray-700">Aventuras sem fim 🌅</div>
+            </div>
+
+            <!-- Polaroid 6 -->
+            <div class="polaroid bg-white p-4 pb-8 rounded shadow-lg transform rotate-1 cursor-pointer relative" onclick="triggerPhotoUpload(6)">
+                <div class="w-full h-80 bg-rose-100 rounded overflow-hidden flex flex-col items-center justify-center text-rose-400 relative">
+                    <img id="img-6" src="foto6.jpg" class="w-full h-full object-cover hidden" alt="Momento 6" onload="photoLoadedSuccess(6)" onerror="photoLoadFailed(6)">
+                    <div id="placeholder-6" class="text-center p-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto mb-2 text-rose-300"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wider block">Adicionar foto 6</span>
+                        <p class="text-[10px] text-rose-400/80 mt-1">Nosso carinho diário</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center font-cursive text-2xl text-gray-700">Minha maior sorte! 🍀</div>
+            </div>
+
+            <!-- Polaroid 7 -->
+            <div class="polaroid bg-white p-4 pb-8 rounded shadow-lg transform -rotate-2 cursor-pointer relative" onclick="triggerPhotoUpload(7)">
+                <div class="w-full h-80 bg-rose-100 rounded overflow-hidden flex flex-col items-center justify-center text-rose-400 relative">
+                    <img id="img-7" src="foto7.jpg" class="w-full h-full object-cover hidden" alt="Momento 7" onload="photoLoadedSuccess(7)" onerror="photoLoadFailed(7)">
+                    <div id="placeholder-7" class="text-center p-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto mb-2 text-rose-300"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wider block">Adicionar foto 7</span>
+                        <p class="text-[10px] text-rose-400/80 mt-1">Momentos de diversão e paz</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center font-cursive text-2xl text-gray-700">Risadas que salvam o dia 😂</div>
+            </div>
+
+            <!-- Polaroid 8 -->
+            <div class="polaroid bg-white p-4 pb-8 rounded shadow-lg transform rotate-2 cursor-pointer relative" onclick="triggerPhotoUpload(8)">
+                <div class="w-full h-80 bg-rose-100 rounded overflow-hidden flex flex-col items-center justify-center text-rose-400 relative">
+                    <img id="img-8" src="foto8.jpg" class="w-full h-full object-cover hidden" alt="Momento 8" onload="photoLoadedSuccess(8)" onerror="photoLoadFailed(8)">
+                    <div id="placeholder-8" class="text-center p-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto mb-2 text-rose-300"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wider block">Adicionar foto 8</span>
+                        <p class="text-[10px] text-rose-400/80 mt-1">Planejando cada passo</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center font-cursive text-2xl text-gray-700">Construindo nosso lar 🏡</div>
+            </div>
+
+            <!-- Polaroid 9 -->
+            <div class="polaroid bg-white p-4 pb-8 rounded shadow-lg transform -rotate-1 cursor-pointer relative" onclick="triggerPhotoUpload(9)">
+                <div class="w-full h-80 bg-rose-100 rounded overflow-hidden flex flex-col items-center justify-center text-rose-400 relative">
+                    <img id="img-9" src="foto9.jpg" class="w-full h-full object-cover hidden" alt="Momento 9" onload="photoLoadedSuccess(9)" onerror="photoLoadFailed(9)">
+                    <div id="placeholder-9" class="text-center p-4">
+                        <i data-lucide="camera" class="w-12 h-12 mx-auto mb-2 text-rose-300"></i>
+                        <span class="text-xs font-semibold uppercase tracking-wider block">Adicionar foto 9</span>
+                        <p class="text-[10px] text-rose-400/80 mt-1">O nosso 'para sempre' começa agora</p>
+                    </div>
+                </div>
+                <div class="mt-4 text-center font-cursive text-2xl text-gray-700">Pra eternidade, meu amor! 💍</div>
+            </div>
+        </div>
+
+        <!-- Seletor oculto que gerencia os uploads de arquivos em tempo de execução -->
+        <input type="file" id="universal-file-picker" accept="image/*, .heic" class="hidden">
+
+        <!-- Declaração Romântica Principal -->
+        <section class="max-w-4xl mx-auto glass rounded-3xl p-8 md:p-12 shadow-xl border border-rose-100 relative mb-16">
+            <div class="absolute -top-6 left-1/2 transform -translate-x-1/2 bg-rose-500 text-white rounded-full p-3 shadow-lg">
+                <i data-lucide="scroll" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-serif text-3xl text-rose-900 text-center mt-4 mb-6">A Minha Declaração Para Você</h3>
+            <div class="space-y-6 text-gray-700 text-lg leading-relaxed text-justify font-sans">
+                <p>
+                    Minha linda esposa, hoje completamos 1.11 meses de uma história que parece ter saído das mais belas páginas de um livro de romance. Parece ontem que demos os nossos primeiros passos juntos, mas a verdade é que o amor que sinto por você cresce com tanta força que já preenche cada segundo do meu dia.
+                </p>
+                <p>
+                    Ao seu lado tudo é mais vivo, mais feliz e cheio de significado. Nossas idas de moto sentindo o vento, nossas conversas até tarde, cada sorriso tímido que você me dá e a forma como você cuida de mim... Tudo isso me prova, diariamente, que tomar a decisão de passar a vida inteira ao seu lado foi o melhor acerto que já fiz.
+                </p>
+                <p>
+                    Eu amo você não só por quem você é, mas por como me sinto quando estou ao seu lado. Você é meu lar, minha paz e minha maior alegria. Quero segurar a sua mão em cada novo pôr do sol, superar cada barreira com você e construir a família linda com a qual sempre sonhamos.
+                </p>
+                <p class="font-bold text-rose-800 text-center font-serif text-xl md:text-2xl pt-4">
+                    Eu te amo hoje, amanhã, e por todos os dias da minha vida. Obrigado por ser minha eterna namorada e esposa. ❤️
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Script de Gestão e Animações -->
+    <script>
+        lucide.createIcons();
+
+        let activePolaroidId = null;
+        const filePicker = document.getElementById('universal-file-picker');
+        const syncStatus = document.getElementById('sync-status');
+
+        // Carrega fotos salvas na memória local se existirem no aparelho
+        window.addEventListener('DOMContentLoaded', () => {
+            for (let id = 1; id <= 9; id++) {
+                const savedPhoto = localStorage.getItem(`casal_photo_${id}`);
+                if (savedPhoto) {
+                    const img = document.getElementById(`img-${id}`);
+                    img.src = savedPhoto;
+                    photoLoadedSuccess(id);
+                }
+            }
+        });
+
+        // Chamado quando o arquivo de imagem carrega com sucesso
+        window.photoLoadedSuccess = function(id) {
+            const img = document.getElementById(`img-${id}`);
+            const placeholder = document.getElementById(`placeholder-${id}`);
+            img.classList.remove('hidden');
+            placeholder.classList.add('hidden');
+        }
+
+        // Chamado se a imagem padrão (fotoX.jpg) falhar no carregamento inicial
+        window.photoLoadFailed = function(id) {
+            const img = document.getElementById(`img-${id}`);
+            const placeholder = document.getElementById(`placeholder-${id}`);
+            
+            // Se falhou e não há override no LocalStorage, mantém o placeholder ativo
+            const savedPhoto = localStorage.getItem(`casal_photo_${id}`);
+            if (!savedPhoto) {
+                img.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+        }
+
+        // Exibe balão flutuante de feedback de alteração
+        function showSaveSuccess() {
+            syncStatus.classList.remove('translate-y-[-100px]', 'opacity-0');
+            syncStatus.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                syncStatus.classList.add('translate-y-[-100px]', 'opacity-0');
+                syncStatus.classList.remove('translate-y-0', 'opacity-100');
+            }, 3000);
+        }
+
+        // Selecionar foto manualmente
+        window.triggerPhotoUpload = function(id) {
+            activePolaroidId = id;
+            filePicker.click();
+        }
+
+        // Redimensionamento para poupar espaço de armazenamento do LocalStorage
+        async function compressAndConvert(file) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    
+                    const maxDim = 800; // Resolução otimizada para telas de celulares
+                    if (width > height) {
+                        if (width > maxDim) {
+                            height *= maxDim / width;
+                            width = maxDim;
+                        }
+                    } else {
+                        if (height > maxDim) {
+                            width *= maxDim / height;
+                            height = maxDim;
+                        }
+                    }
+                    
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const base64 = canvas.toDataURL('image/jpeg', 0.7);
+                    resolve(base64);
+                };
+                img.onerror = reject;
+                img.src = URL.createObjectURL(file);
+            });
+        }
+
+        // Escuta o seletor de fotos nativo do celular
+        filePicker.addEventListener('change', async (event) => {
+            const file = event.target.files[0];
+            if (!file || !activePolaroidId) return;
+
+            const id = activePolaroidId;
+            const targetImg = document.getElementById(`img-${id}`);
+            const targetPlaceholder = document.getElementById(`placeholder-${id}`);
+            const originalHTML = targetPlaceholder.innerHTML;
+
+            targetPlaceholder.innerHTML = `
+                <i data-lucide="loader-2" class="w-12 h-12 mx-auto mb-2 text-rose-400 animate-spin"></i>
+                <span class="text-xs">Processando...</span>
+            `;
+            lucide.createIcons();
+
+            try {
+                let processedFile = file;
+                
+                // Conversor HEIC nativo para arquivos originados do iPhone
+                if (file.name.toLowerCase().endsWith('.heic') || file.type === 'image/heic') {
+                    const convertedBlob = await heic2any({
+                        blob: file,
+                        toType: "image/jpeg",
+                        quality: 0.8
+                    });
+                    processedFile = Array.isArray(convertedBlob) ? convertedBlob[0] : convertedBlob;
+                }
+
+                // Compressão
+                const base64 = await compressAndConvert(processedFile);
+
+                // Grava permanentemente no LocalStorage do navegador desse celular
+                localStorage.setItem(`casal_photo_${id}`, base64);
+
+                // Exibe imediatamente na tela
+                targetImg.src = base64;
+                photoLoadedSuccess(id);
+                showSaveSuccess();
+
+            } catch (error) {
+                console.error("Erro no processamento da imagem:", error);
+                targetPlaceholder.innerHTML = originalHTML;
+                lucide.createIcons();
+            }
+        });
+
+        // Disparo da Surpresa do Cupido
+        window.triggerLoveSurprise = function() {
+            const intro = document.getElementById('intro-screen');
+            const main = document.getElementById('main-content');
+            const arrow = document.getElementById('cupid-arrow');
+
+            arrow.style.transition = 'transform 0.6s cubic-bezier(0.6, -0.28, 0.735, 0.045)';
+            arrow.style.transform = 'translate(600px, -50px) scale(1.5)';
+            
+            setTimeout(() => {
+                intro.classList.add('transition-all', 'duration-1000', 'opacity-0', 'scale-90');
+                
+                setTimeout(() => {
+                    intro.classList.add('hidden');
+                    main.classList.remove('hidden');
+                    
+                    setTimeout(() => {
+                        const msg = document.getElementById('love-message');
+                        const subMsg = document.getElementById('sub-love-message');
+                        msg.classList.remove('scale-75', 'opacity-0');
+                        msg.classList.add('scale-100', 'opacity-100');
+                        subMsg.classList.remove('opacity-0');
+                        subMsg.classList.add('opacity-100');
+                    }, 200);
+
+                    startWaterRiseEffect();
+                }, 1000);
+            }, 500);
+        }
+
+        // Lógica de inundação de corações físicos
+        function startWaterRiseEffect() {
+            const water = document.getElementById('water-container');
+            water.style.height = '100%';
+
+            setInterval(() => {
+                createFloatingHeart();
+            }, 250);
+
+            initCanvasSimulation();
+        }
+
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            const size = (Math.random() * 25 + 15) + 'px';
+            heart.style.fontSize = size;
+            heart.style.animationDuration = (Math.random() * 5 + 6) + 's';
+            heart.style.animationDelay = Math.random() * 2 + 's';
+
+            document.body.appendChild(heart);
+
+            setTimeout(() => {
+                heart.remove();
+            }, 11000);
+        }
+
+        // Simulação gráfica dos corações acumulando no fundo da tela
+        function initCanvasSimulation() {
+            const canvas = document.getElementById('heart-canvas');
+            const ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            let hearts = [];
+            let waveHeight = 0;
+            const targetMaxWave = canvas.height;
+            const fillingSpeed = 0.5;
+
+            class SettledHeart {
+                constructor(x, y) {
+                    this.x = x;
+                    this.y = y;
+                    this.size = Math.random() * 10 + 5;
+                    this.color = `rgba(${220 + Math.random() * 35}, ${50 + Math.random() * 50}, ${100 + Math.random() * 40}, 0.8)`;
+                    this.angle = Math.random() * Math.PI * 2;
+                }
+
+                draw() {
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    ctx.rotate(this.angle);
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -this.size/4);
+                    ctx.bezierCurveTo(-this.size/2, -this.size, -this.size, -this.size/3, -this.size, 0);
+                    ctx.bezierCurveTo(-this.size, this.size/2, -this.size/2, this.size, 0, this.size*1.2);
+                    ctx.bezierCurveTo(this.size/2, this.size, this.size, this.size/2, this.size, 0);
+                    ctx.bezierCurveTo(this.size, -this.size/3, this.size/2, -this.size, 0, -this.size/4);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                if (waveHeight < targetMaxWave) {
+                    waveHeight += fillingSpeed;
+                }
+
+                if (Math.random() < 0.3) {
+                    const x = Math.random() * canvas.width;
+                    hearts.push(new SettledHeart(x, canvas.height - waveHeight + (Math.random() * 20 - 10)));
+                }
+
+                hearts.forEach(heart => {
+                    heart.draw();
+                });
+
+                if (hearts.length > 500) {
+                    hearts.shift();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        }
+    </script>
+</body>
+</html>
+
+```
